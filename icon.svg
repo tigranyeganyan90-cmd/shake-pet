@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd89b"/>
+      <stop offset="100%" stop-color="#ff9a76"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#bg)"/>
+  <ellipse cx="128" cy="198" rx="54" ry="12" fill="rgba(120,53,15,0.2)"/>
+  <path d="M84 96 L94 56 L118 84 Z" fill="#fff8f0" stroke="#7c3a1f" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M172 96 L162 56 L138 84 Z" fill="#fff8f0" stroke="#7c3a1f" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="128" cy="134" r="56" fill="#fff8f0" stroke="#7c3a1f" stroke-width="6"/>
+  <circle cx="106" cy="126" r="8" fill="#2d221e"/>
+  <circle cx="150" cy="126" r="8" fill="#2d221e"/>
+  <circle cx="109" cy="123" r="3" fill="#ffffff"/>
+  <circle cx="153" cy="123" r="3" fill="#ffffff"/>
+  <ellipse cx="92" cy="142" rx="10" ry="6" fill="#ff9bb3" opacity="0.75"/>
+  <ellipse cx="164" cy="142" rx="10" ry="6" fill="#ff9bb3" opacity="0.75"/>
+  <path d="M118 142 Q128 152 138 142" fill="none" stroke="#7c3a1f" stroke-width="5" stroke-linecap="round"/>
+  <polygon points="122,135 134,135 128,142" fill="#ff758f"/>
+  <path d="M44 102 C34 114, 34 134, 44 146" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M212 102 C222 114, 222 134, 212 146" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+</svg>

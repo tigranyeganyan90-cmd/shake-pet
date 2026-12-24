@@ -1,0 +1,18 @@
+{
+  "name": "ShakePet — 3D AR Camera Pets",
+  "short_name": "ShakePet",
+  "description": "Shake your phone to drop cute 3D pets into your camera view, then feed, play, pet, and bonk them!",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffe9d2",
+  "theme_color": "#ff8c5a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

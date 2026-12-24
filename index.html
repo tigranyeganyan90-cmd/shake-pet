@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="ShakePet is a playful 3D camera pet game. Shake your phone to drop cute 3D animals into your camera view, then feed, play, pet, and playfully bonk them!" />
+  <meta name="theme-color" content="#ff8c5a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ShakePet — 3D Camera Pet Game</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <!-- Backdrop when camera is off / unavailable -->
+    <div id="studio-backdrop" class="studio-backdrop" aria-hidden="true">
+      <div class="sun-glow"></div>
+      <div class="horizon-floor"></div>
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+    </div>
+
+    <!-- Live mobile camera background -->
+    <video id="camera-video" class="camera-video hidden" playsinline autoplay muted></video>
+
+    <!-- Three.js 3D pet canvas -->
+    <canvas id="pet-canvas" class="pet-canvas"></canvas>
+
+    <!-- Floating emoji / heart / star particle layer -->
+    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+    <!-- Subtle top HUD -->
+    <header class="hud-top">
+      <div class="pet-badge" id="pet-badge">
+        <span class="pet-badge-icon" id="pet-emoji">🐱</span>
+        <div class="pet-badge-text">
+          <div class="pet-name-row">
+            <h1 id="pet-name" class="pet-name">Mochi</h1>
+            <span id="mood-chip" class="mood-chip">Happy</span>
+          </div>
+          <div class="mini-meters" aria-label="Pet stats">
+            <div class="meter-pill" title="Hunger">
+              <span class="meter-icon">🍽</span>
+              <span class="meter-track"><span id="bar-hunger" class="meter-fill fill-hunger"></span></span>
+            </div>
+            <div class="meter-pill" title="Fun">
+              <span class="meter-icon">⚽</span>
+              <span class="meter-track"><span id="bar-fun" class="meter-fill fill-fun"></span></span>
+            </div>
+            <div class="meter-pill" title="Love">
+              <span class="meter-icon">♥</span>
+              <span class="meter-track"><span id="bar-love" class="meter-fill fill-love"></span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-camera" class="icon-btn" type="button" title="Toggle camera" aria-label="Toggle camera">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>
+        </button>
+        <button id="btn-flip" class="icon-btn hidden" type="button" title="Switch front/back camera" aria-label="Switch front/back camera">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10l-2-2 1.4-1.4L21 8.2l-4.6 4.6L15 11.4l2-2H7V7Zm10 10H7l2 2-1.4 1.4L3 15.8l4.6-4.6L9 12.6l-2 2h10v2Z"/></svg>
+        </button>
+        <button id="btn-photo" class="icon-btn" type="button" title="Take snapshot" aria-label="Take snapshot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" class="cutout"/></svg>
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Toggle sound" aria-label="Toggle sound">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3Zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Zm2.5 0a7 7 0 0 0-4-6.3v2.2a5 5 0 0 1 0 8.2v2.2a7 7 0 0 0 4-6.3Z"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3Zm16.6-1.6-1.4-1.4L15 10.2l-3.2-3.2-1.4 1.4L13.6 11.6l-3.2 3.2 1.4 1.4 3.2-3.2 3.2 3.2 1.4-1.4-3.2-3.2 3.2-3.2Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status / speech toast -->
+    <div id="status-toast" class="status-toast" role="status" aria-live="polite">
+      Shake phone to drop a pet!
+    </div>
+
+    <!-- Drop counter / quick hint badge -->
+    <div id="drop-pill" class="drop-pill hidden" aria-hidden="true">
+      <span id="drop-count">Drops: 0</span>
+    </div>
+
+    <!-- Bottom control dock -->
+    <section class="hud-bottom" aria-label="Pet controls">
+      <div class="pet-picker-row">
+        <div id="pet-picker" class="pet-picker" role="listbox" aria-label="Choose animal"></div>
+      </div>
+
+      <div class="action-bar">
+        <button id="btn-shake" class="action-btn btn-shake" type="button" aria-label="Shake to drop pet">
+          <span class="action-emoji">📳</span>
+          <span class="action-label">Drop</span>
+        </button>
+        <button id="btn-feed" class="action-btn btn-feed" type="button" aria-label="Feed pet">
+          <span class="action-emoji" id="food-emoji">🐟</span>
+          <span class="action-label">Feed</span>
+        </button>
+        <button id="btn-play" class="action-btn btn-play" type="button" aria-label="Play with pet">
+          <span class="action-emoji">⚽</span>
+          <span class="action-label">Play</span>
+        </button>
+        <button id="btn-pet" class="action-btn btn-pet" type="button" aria-label="Pet and love">
+          <span class="action-emoji">💖</span>
+          <span class="action-label">Pet</span>
+        </button>
+        <button id="btn-bonk" class="action-btn btn-bonk" type="button" aria-label="Playful bonk">
+          <span class="action-emoji">💥</span>
+          <span class="action-label">Bonk</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Welcome / permission overlay (tap once to enable camera + motion + audio) -->
+    <div id="start-overlay" class="start-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
+      <div class="start-card">
+        <img src="./icon.svg" alt="ShakePet logo" class="start-logo" width="76" height="76" />
+        <h2 id="start-title" class="start-title">ShakePet</h2>
+        <p class="start-desc">
+          Pick an animal, turn on your camera, and <strong>shake your phone</strong> to drop it right in front of you!
+        </p>
+        <div class="start-features">
+          <span>🐱 7 3D Pets</span>
+          <span>📷 Live Camera</span>
+          <span>📳 Shake Drop</span>
+        </div>
+        <button id="btn-start-ar" class="primary-btn" type="button">
+          Start with Camera &amp; Motion
+        </button>
+        <button id="btn-start-studio" class="secondary-btn" type="button">
+          Play without Camera
+        </button>
+        <p id="start-note" class="start-note">
+          Camera and shake sensors work best over HTTPS on your phone.
+        </p>
+      </div>
+    </div>
+
+    <!-- Snapshot preview modal -->
+    <div id="photo-modal" class="photo-modal hidden" role="dialog" aria-modal="true" aria-label="Snapshot preview">
+      <div class="photo-card">
+        <img id="photo-preview" alt="ShakePet snapshot" />
+        <div class="photo-actions">
+          <a id="photo-download" class="primary-btn" download="shakepet.png">Save Photo</a>
+          <button id="btn-close-photo" class="secondary-btn" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
