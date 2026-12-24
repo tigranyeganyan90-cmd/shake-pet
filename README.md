@@ -1,5 +1,9 @@
 # ShakePet — 3D AR Camera Pet Game
 
+### 👉 [Play ShakePet Live](https://tigranyeganyan90-cmd.github.io/shake-pet/)
+
+Open the link above on your phone (Safari or Chrome) to play directly with **live camera** and **shake-to-drop** motion sensors.
+
 A mobile-first 3D camera pet game built with **Three.js**, **WebRTC Camera**, **DeviceMotion**, and **Web Audio**.
 
 ## Features
